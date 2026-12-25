@@ -1,0 +1,2 @@
+# Predaj
+appka na predaj
