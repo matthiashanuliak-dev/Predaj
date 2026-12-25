@@ -124,4 +124,9 @@ function start(){const ok=pw&&who;$('#login').hidden=ok;$('#app').hidden=!ok;if(
 $('#go').onclick=async()=>{who=$('#who').value.trim();pw=$('#pw').value;if(!who||!pw){$('#lerr').textContent='Vyplň meno aj heslo.';return;}
   localStorage.setItem('who',who);sessionStorage.setItem('pw',pw);try{await call({action:'pr_list'});start();}catch(e){$('#lerr').textContent=e.message;pw='';sessionStorage.removeItem('pw');}};
 $('#rf').onclick=load;setInterval(()=>{if(pw&&!document.hidden&&!$('#nd').open)load();},60000);start();
+  <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
 </script></body></html>
