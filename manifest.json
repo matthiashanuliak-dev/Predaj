@@ -1,19 +1,2 @@
-{
-  "name": "Predaj",
-  "short_name": "Predaj",
-  "description": "Predaje a rozvozy",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#181715",
-  "theme_color": "#ffee00",
-  "lang": "sk",
-  "icons": [
-    {
-      "src": "./pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
-}
+{"id":"./","name":"Predaj","short_name":"Predaj","description":"Predaje a rozvozy","lang":"sk","start_url":"./","scope":"./","display":"standalone","background_color":"#1f1e1d","theme_color":"#1f1e1d",
+"icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
