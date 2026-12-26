@@ -17,7 +17,8 @@ main{max-width:46rem;margin:0 auto;padding:0 .75rem}#tiles{display:grid;grid-tem
 .tile{min-height:4.8rem;text-align:left;font-size:.85rem;line-height:1.25;padding:.4rem .6rem}.tile b{display:block;font-size:1.6rem}.tile.sel{border-color:var(--bl);box-shadow:0 0 0 2px var(--bl)}.tile.bad b{color:var(--red)}
 #q{width:100%}#add{position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));max-width:44.5rem;margin:0 auto;min-height:3.6rem;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:.8rem;margin:.6rem 0}.card h3{margin:0 0 .2rem;font-size:1.15rem}.mut{color:var(--mut);font-size:.9rem}
-.call{display:inline-block;padding:.5rem .9rem;background:#3a3936;border:1px solid var(--edge);border-radius:12px;color:var(--bl);text-decoration:none;font-weight:700;margin:.2rem 0 .4rem}
+.go{display:flex;flex-direction:column;align-items:flex-end;gap:.7rem;margin-top:1rem}.go a{width:65%;min-height:3.8rem;display:flex;align-items:center;justify-content:center;background:#3a3936;border:2px solid var(--bl);border-radius:16px;color:var(--bl);text-decoration:none;font-weight:700;font-size:1.15rem}
+.sm button{min-height:2.6rem;font-size:.85rem}.row.sm>*{flex:1 1 5rem}
 .steps{display:flex;gap:.3rem;flex-wrap:wrap;margin:.6rem 0}.steps span{padding:.15rem .6rem;border-radius:99px;border:1px solid var(--edge);font-size:.85rem}.steps .d{background:var(--ok);color:#10200a;border-color:var(--ok)}.steps .n{border-color:var(--y);color:var(--y)}
 .wait{font-weight:700}.tag{display:inline-block;border-radius:8px;padding:.05rem .5rem;font-size:.8rem;margin-right:.3rem;background:var(--red);color:#2a0d07}.tag.g{background:var(--ok);color:#10200a}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}.row>*{flex:1 1 7rem}
@@ -30,16 +31,20 @@ label{display:block;margin-top:.6rem;font-weight:700}label input,label select,la
 <main><div id="tiles"></div><input id="q" type="search" placeholder="Hľadať meno, číslo, produkt" autocomplete="off"><div class="mut" id="st"></div><div id="list"></div>
 <button id="lo" style="width:100%;margin-top:1rem">Odhlásiť</button></main><button class="main" id="add" data-a="new">Nový záznam</button></div>
 <dialog id="nd"><h2 style="margin:0" id="ndt">Nový záznam</h2>
+<label>Druh<select id="f_typ"><option value="">Predaj</option><option value="rekl">Reklamácia</option><option value="obj">Objednávka</option><option value="firma">Stály zákazník / firma</option></select></label>
 <div id="dict"><button class="main" id="mic" style="width:100%;margin-top:.6rem;min-height:3.6rem">Nadiktovať jednou vetou</button>
 <p class="mut" style="margin:.3rem 0">Napr.: „Ján Novák, 0905 123 456, Hlavná 12 Košice, vziať digestor Concept, rozvoz v piatok o desiatej, 249 eur“</p>
 <textarea id="nt" rows="2" placeholder="Tu sa objaví, čo som počul…" style="width:100%"></textarea></div>
-<label>Meno<input id="f_meno"></label><label>Telefón<input id="f_telefon" inputmode="tel"></label>
-<label>Čo sa predáva (produkt, počet)<textarea id="f_polozky" rows="2"></textarea></label><label>Cena spolu v € (nepovinné)<input id="f_suma" inputmode="decimal"></label>
+<label>Meno alebo firma<input id="f_meno" list="cust" autocomplete="off"></label><datalist id="cust"></datalist><label>Telefón<input id="f_telefon" inputmode="tel"></label>
+<div id="gp"><label>Produkt, model, počet<textarea id="f_polozky" rows="2"></textarea></label></div>
+<div id="gs"><label>Cena spolu v € (nepovinné)<input id="f_suma" inputmode="decimal"></label>
 <label>Platba<select id="f_platba"><option value="nezaplatene">Nezaplatené</option><option value="zaloha">Záloha</option><option value="zaplatene">Zaplatené celé</option></select></label>
 <label id="zl" hidden>Záloha v €<input id="f_zaloha" inputmode="decimal"></label>
-<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="f_rozvoz" style="width:1.5rem;min-height:1.5rem"> Treba rozvoz</label>
+</div><div id="gk"><label>Dátum uplatnenia<input id="f_uplatnene" type="date"></label></div>
+<label id="ga" hidden>Adresa zákazníka<input id="f_adr2"></label>
+<div id="gr"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="f_rozvoz" style="width:1.5rem;min-height:1.5rem"> Treba rozvoz</label>
 <div id="rz" hidden><label>Adresa<input id="f_adresa"></label><label>Dátum<input id="f_datum" type="date"></label><label>Čas (nepovinné, napr. 10:30 alebo dopoludnia)<input id="f_cas"></label></div>
-<label>Poznámka (nepovinné)<input id="f_poznamka"></label>
+</div><label id="gf" hidden>Číslo faktúry (nepovinné)<input id="f_faktura"></label><label>Poznámka (pri reklamácii popis chyby)<input id="f_poznamka"></label>
 <div class="row"><button id="nx">Zavrieť</button><button class="main" id="ns">Uložiť</button></div></dialog>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxciY6WbkYWYYxe1JcDRPZ_-ETGVcsb4jKx6FasD1XvRVF6VYoHX8wkm9kn26ZGKLo/exec';
@@ -53,25 +58,55 @@ const take=j=>{rows=j.rows;TD=j.today;loaded=true;keep();$('#st').textContent=''
 const day=d=>{if(!d)return'';const[,m,x]=d.split('-');return +x+'. '+ +m+'.';};
 const late=r=>r.rozvoz==='1'&&r.datum&&r.datum<TD&&!r.odov, free=r=>r.rozvoz==='1'&&!r.vodic&&!r.odov;
 const wait=r=>!r.fakt?'vyfakturovanie':r.platba!=='zaplatene'?'zaplatenie':!r.odov?(r.rozvoz==='1'?'doručenie zákazníkovi':'odovzdanie zákazníkovi'):'nič, hotovo';
-const V={fakt:r=>!r.fakt,roz:r=>r.rozvoz==='1'&&!r.odov,po:late,all:()=>true};
+const sale=r=>!r.typ;
+const V={fakt:r=>sale(r)&&!r.fakt,roz:r=>sale(r)&&r.rozvoz==='1'&&!r.odov,po:r=>sale(r)&&late(r),all:sale,rekl:r=>r.typ==='rekl',obj:r=>r.typ==='obj',firma:r=>r.typ==='firma'};
+const plus=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const left=r=>Math.round((Date.parse(plus(r.uplatnene,30))-Date.parse(TD))/864e5);
+function workdays(d){let n=0;for(let x=plus(d,1);x<=TD;x=plus(x,1))if(new Date(x).getUTCDay()%6)n++;return n;}
+let month=TD.slice(0,7);
+const monthRows=name=>rows.filter(r=>sale(r)&&(!name||norm(r.meno)===norm(name))&&rows.some(f=>f.typ==='firma'&&norm(f.meno)===norm(r.meno))&&new Date(r.vytvorene).toLocaleDateString('sv-SE',{timeZone:'Europe/Bratislava'}).startsWith(month));
+function monthText(name){const l=monthRows(name),sum=l.reduce((a,r)=>a+(parseFloat(String(r.suma).replace(',','.'))||0),0);
+  return 'Zoznam '+month+(name?' · '+name:'')+'\n'+(l.map(r=>[day(r.vytvorene.slice(0,10)),name?'':r.meno,r.polozky,r.suma?r.suma+' €':'bez ceny',r.faktura?'fa '+r.faktura:r.fakt?'vyfakturované':'nevyfakturované'].filter(Boolean).join(', ')).join('\n')||'žiadne záznamy')+'\nSpolu: '+sum.toFixed(2)+' €';}
+const copy=t=>navigator.clipboard.writeText(t).then(()=>alert(t+'\n\n(skopírované)'));
+const top2=(r,extra)=>`<div class="card" data-id="${esc(r.id)}"><h3>${esc(r.meno)}</h3>${r.telefon?`<div>${esc(r.telefon)}</div>`:''}<div>${esc(r.polozky)}${r.suma?' · <b>'+esc(r.suma)+' €</b>':''}</div>${r.adresa?'<div>'+esc(r.adresa)+'</div>':''}${r.poznamka?'<div class="mut">'+esc(r.poznamka)+'</div>':''}${r.veta?`<details data-k="v" ${opened.has(r.id+'v')?'open':''}><summary class="mut">Čo bolo povedané</summary><div>${esc(r.veta)}</div></details>`:''}${extra}<div class="row sm"><button data-a="uprav">Upraviť</button><button data-a="zrus" style="color:var(--red)">Vymazať</button></div>${thumb(r)}</div>`;
+function thumb(r){
+  const tel=r.telefon?`<a href="tel:${esc(r.telefon.replace(/[^\d+]/g,''))}">Zavolať</a>`:'';
+  const nav=r.adresa?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.adresa)}" target="_blank" rel="noopener">Navigovať</a>`:'';
+  return tel||nav?`<div class="go">${tel}${nav}</div>`:'';
+}
+function other(r){
+  if(r.typ==='firma')return top2(r,`<div class="row"><button data-a="mesiac">Mesačný zoznam (${monthRows(r.meno).length})</button></div>`);
+  if(r.typ==='obj')return top2(r,`<div class="wait">${r.prislo?'Prišlo, daj vedieť zákazníkovi':r.objednane?'Objednané, čaká sa na tovar':'Treba objednať'}</div><div class="row">${!r.objednane?'<button class="main" data-a="objednane">Objednané</button>':!r.prislo?'<button class="main" data-a="prislo">Prišlo</button>':'<button class="main" data-a="predaj">Presunúť do predaja</button>'}</div>`);
+  const d=left(r),col=d<=5?'var(--red)':d<=10?'var(--y)':'var(--ok)';
+  return top2(r,`<div class="wait" style="color:${r.vybavene?'var(--ok)':col}">${r.vybavene?'Vybavené '+day(r.vybavene):d<0?'PO LEHOTE o '+(-d)+' dní':'Ostáva '+d+' dní (do '+day(plus(r.uplatnene,30))+')'}</div>
+  ${!r.vybavene&&!r.potvrdenie?'<div><span class="tag">Vydaj písomné potvrdenie</span></div>':''}${!r.vybavene&&!r.sposob&&workdays(r.uplatnene)>=3?'<div><span class="tag">Chýba spôsob vybavenia</span></div>':''}
+  <div class="row"><select data-a="sposob">${['','Oprava','Výmena','Zľava','Vrátenie peňazí','Zamietnutá'].map(o=>`<option value="${o}" ${r.sposob===o?'selected':''}>${o||'Spôsob vybavenia'}</option>`).join('')}</select>
+  <button class="${r.potvrdenie?'on':''}" data-a="potvrdenie">${r.potvrdenie?'✔ Potvrdenie vydané':'Potvrdenie vydané'}</button><button class="${r.vybavene?'on':''}" data-a="vybavene">${r.vybavene?'✔ Vybavené':'Vybavené'}</button></div>`);
+}
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function match(r,q){const d=q.replace(/\s/g,'');return norm([r.meno,r.polozky,r.adresa,r.faktura].join(' ')).includes(q)||(/^\+?\d+$/.test(d)&&r.telefon.replace(/\s/g,'').includes(d));}
+function match(r,q){const d=q.replace(/\s/g,'');return norm([r.meno,r.polozky,r.adresa,r.faktura,r.poznamka,r.veta].join(' ')).includes(q)||(/^\+?\d+$/.test(d)&&r.telefon.replace(/\s/g,'').includes(d));}
 function render(){
   const n=k=>rows.filter(V[k]).length,fr=rows.filter(r=>V.roz(r)&&free(r)).length,q=norm($('#q').value.trim());
   $('#tiles').innerHTML=`<button class="tile ${view==='fakt'?'sel':''}" data-v="fakt"><b>${n('fakt')}</b>Na fakturáciu</button>
   <button class="tile ${view==='roz'?'sel':''}" data-v="roz"><b>${n('roz')}</b>Rozvozy${fr?' ('+fr+' voľné)':''}</button>
-  <button class="tile ${n('po')?'bad':''} ${view==='po'?'sel':''}" data-v="po"><b>${n('po')}</b>Po termíne</button>`;
+  <button class="tile ${n('po')?'bad':''} ${view==='po'?'sel':''}" data-v="po"><b>${n('po')}</b>Po termíne</button>`+[['rekl','Reklamácie',rows.filter(r=>V.rekl(r)&&!r.vybavene)],['obj','Objednávky',rows.filter(V.obj)],['firma','Stáli zákazníci',rows.filter(V.firma)]].map(([k,t,l])=>`<button class="tile ${view===k?'sel':''} ${k==='rekl'&&l.some(r=>left(r)<=5)?'bad':''}" data-v="${k}"><b>${l.length}</b>${t}</button>`).join('');
+  $('#cust').innerHTML=rows.filter(V.firma).map(r=>`<option value="${esc(r.meno)}">`).join('');
   let l=rows.filter(q?r=>match(r,q):V[view]);
-  if(!q&&(view==='roz'||view==='po'))l.sort((a,b)=>(free(b)-free(a))||(a.datum+a.cas).localeCompare(b.datum+b.cas));else l.reverse();
-  $('#list').innerHTML=(l.map(card).join('')||(loaded?'<p class="mut">Tu nič nie je.</p>':''))+(view==='all'||q?'':'<button data-v="all" style="width:100%">Ukázať všetky záznamy</button>');
+  const dated=!q&&(view==='roz'||view==='po');
+  if(dated)l.sort((a,b)=>(a.datum+a.cas).localeCompare(b.datum+b.cas));else l.reverse();
+  if(!q&&view==='rekl')l.sort((a,b)=>(!!a.vybavene-!!b.vybavene)||a.uplatnene.localeCompare(b.uplatnene));
+  const tm=new Date(Date.parse(TD)+864e5).toISOString().slice(0,10),grp=r=>!r.datum?'Bez dátumu':r.datum<TD?'Po termíne':r.datum===TD?'Dnes':r.datum===tm?'Zajtra':'Neskôr';
+  let last='';const html=l.map(r=>{const g=view==='roz'&&!q?grp(r):'';const head=g&&g!==last?`<h2 style="font-size:1.05rem;margin:1rem 0 0">${g}</h2>`:'';last=g;return head+card(r);}).join('');
+  $('#list').innerHTML=(!q&&view==='firma'?`<div class="row"><input type="month" id="mo" value="${month}"><button data-a="vsetky">Zoznam za mesiac</button></div>`:'')+(html||(loaded?'<p class="mut">Tu nič nie je.</p>':''))+(q||!['fakt','roz','po'].includes(view)?'':'<button data-v="all" style="width:100%">Ukázať všetky záznamy</button>');
 }
 function card(r){
+  if(r.typ)return other(r);
   const st=[['Nový',1],[r.fakt?'Vyfakturované':'Na faktúru',!!r.fakt],[r.platba==='zaplatene'?'Zaplatené':'Na zaplatenie',r.platba==='zaplatene'],[r.odov?'Odovzdané':'Na odovzdanie',!!r.odov]];let cur=st.findIndex(s=>!s[1]);
   const h=JSON.parse(r.hist||'[]');
   return `<div class="card" data-id="${esc(r.id)}"><h3>${esc(r.meno)}</h3>
-  ${r.telefon?`<a class="call" href="tel:${esc(r.telefon.replace(/[^\d+]/g,''))}">Zavolať ${esc(r.telefon)}</a>`:''}
+  <div>${esc(r.telefon)}</div>
   <div>${esc(r.polozky)}${r.suma?' · <b>'+esc(r.suma)+' €</b>':''}${r.platba==='zaloha'?' · záloha '+esc(r.zaloha)+' €':''}${r.faktura?' · faktúra <b>'+esc(r.faktura)+'</b>':''}</div>
-  ${r.rozvoz==='1'?`<div>${late(r)?'<span class="tag">PO TERMÍNE</span>':''}${free(r)?'<span class="tag">VOĽNÉ</span>':''}Rozvoz <b>${day(r.datum)} ${esc(r.cas)}</b> · ${esc(r.adresa)} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.adresa)}" target="_blank" rel="noopener" style="color:var(--bl);font-weight:700">Navigovať</a>${r.vodic?' · <span class="tag g">ide '+esc(r.vodic)+'</span>':''}</div>`:''}
+  ${r.rozvoz==='1'?`<div>${late(r)?'<span class="tag">PO TERMÍNE</span>':''}${free(r)?'<span class="tag">VOĽNÉ</span>':''}Rozvoz <b>${day(r.datum)} ${esc(r.cas)}</b> · ${esc(r.adresa)}${r.vodic?' · <span class="tag g">ide '+esc(r.vodic)+'</span>':''}</div>`:''}
   ${r.poznamka?'<div class="mut">'+esc(r.poznamka)+'</div>':''}
   <div class="steps">${st.map((s,i)=>`<span class="${s[1]?'d':i===cur?'n':''}">${s[1]?'✔':i===cur?'●':'○'} ${s[0]}</span>`).join('')}</div>
   <div class="wait">Čaká na: ${wait(r)}</div>
@@ -79,8 +114,9 @@ function card(r){
   <select data-a="platba"><option value="nezaplatene" ${r.platba==='nezaplatene'?'selected':''}>Nezaplatené</option><option value="zaloha" ${r.platba==='zaloha'?'selected':''}>Záloha</option><option value="zaplatene" ${r.platba==='zaplatene'?'selected':''}>Zaplatené celé</option></select>
   <button class="${r.odov?'on':''}" data-a="odov">${r.odov?'✔ Odovzdané':'Odovzdať'}</button></div>
   ${r.rozvoz==='1'&&!r.odov?`<div class="row">${r.vodic?`<button data-a="uvolni">Uvoľniť (ide ${esc(r.vodic)})</button>`:'<button class="main" data-a="beriem">Beriem tento rozvoz</button>'}</div>`:''}
-  <div class="row"><button data-a="uprav">Upraviť</button><button data-a="kopiruj">Kopírovať údaje</button></div>
-  <details style="margin-top:.5rem" ${opened.has(r.id)?'open':''}><summary class="mut">Kto čo menil</summary>${h.map(x=>`<div class="mut">${new Date(x[0]).toLocaleString('sk-SK',{dateStyle:'short',timeStyle:'short'})} · ${esc(x[1])} ${esc(x[2])}</div>`).join('')}<button data-a="zrus" style="margin-top:.5rem">Zrušiť záznam</button></details></div>`;
+  <div class="row sm"><button data-a="uprav">Upraviť</button><button data-a="kopiruj">Kopírovať údaje</button><button data-a="zrus" style="color:var(--red)">Vymazať</button></div>
+  ${r.veta?`<details data-k="v" style="margin-top:.5rem" ${opened.has(r.id+'v')?'open':''}><summary class="mut">Čo bolo povedané</summary><div>${esc(r.veta)}</div></details>`:''}
+  <details data-k="h" style="margin-top:.5rem" ${opened.has(r.id+'h')?'open':''}><summary class="mut">Kto čo menil</summary>${h.map(x=>`<div class="mut">${new Date(x[0]).toLocaleString('sk-SK',{dateStyle:'short',timeStyle:'short'})} · ${esc(x[1])} ${esc(x[2])}</div>`).join('')}</details>${thumb(r)}</div>`;
 }
 async function set(id,patch,msg){
   const prev=rows.map(x=>({...x}));busy++;ver++;
@@ -88,29 +124,38 @@ async function set(id,patch,msg){
   try{const j=await call({action:'pr_set',id,patch,msg});if(--busy===0)take(j);}
   catch(e){busy--;rows=prev;render();alert(e.message);}
 }
-document.addEventListener('toggle',e=>{const c=e.target.closest&&e.target.closest('.card');if(c)opened[e.target.open?'add':'delete'](c.dataset.id);},true);
+document.addEventListener('toggle',e=>{const c=e.target.closest&&e.target.closest('.card');if(c)opened[e.target.open?'add':'delete'](c.dataset.id+e.target.dataset.k);},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-a]');if(!b||b.tagName==='SELECT')return;
   if(b.dataset.v){view=b.dataset.v;$('#q').value='';render();return;}
   const a=b.dataset.a,c=b.closest('.card'),r=c&&rows.find(x=>x.id===c.dataset.id);
   if(a==='new')openForm();
+  else if(a==='vsetky')copy(monthText(''));
+  else if(a==='mesiac')copy(monthText(r.meno));
+  else if(a==='objednane')set(r.id,{objednane:TD},'objednal tovar');
+  else if(a==='prislo')set(r.id,{prislo:TD},'tovar prišiel');
+  else if(a==='predaj'){view='fakt';set(r.id,{typ:''},'presunul do predaja');}
+  else if(a==='potvrdenie')set(r.id,{potvrdenie:r.potvrdenie?'':TD},'potvrdenie o reklamácii');
+  else if(a==='vybavene')set(r.id,{vybavene:r.vybavene?'':TD},r.vybavene?'vrátil reklamáciu':'vybavil reklamáciu');
   else if(a==='uprav')openForm(r);
-  else if(a==='fakt'){if(r.fakt)set(r.id,{fakt:'',faktura:''},'zrušil Vyfakturované');else{const f=prompt('Číslo faktúry (môžeš nechať prázdne):',r.faktura||'');if(f!==null)set(r.id,{fakt:TD,faktura:f.trim()},f.trim()?'vyfakturované ('+f.trim()+')':'označil Vyfakturované');}}
+  else if(a==='fakt'){if(r.fakt)set(r.id,{fakt:''},'zrušil Vyfakturované');else set(r.id,{fakt:TD},'označil Vyfakturované');}
   else if(a==='kopiruj'){const txt=r.meno+'\n'+r.telefon+(r.adresa?'\n'+r.adresa:'')+(r.polozky?'\n'+r.polozky:'')+(r.suma?'\n'+r.suma+' €':'');navigator.clipboard.writeText(txt).then(()=>alert('Údaje sú skopírované.'));}
   else if(a==='odov')set(r.id,{odov:r.odov?'':TD},r.odov?'zrušil Odovzdané':'označil Odovzdané');
   else if(a==='beriem')set(r.id,{vodic:who},'berie rozvoz');
   else if(a==='uvolni')set(r.id,{vodic:''},'uvoľnil rozvoz');
-  else if(a==='zrus'&&confirm('Zrušiť tento záznam?'))set(r.id,{zrusene:'1'},'zrušil záznam');});
-document.addEventListener('change',e=>{if(e.target.dataset.a!=='platba')return;e.target.blur();const r=rows.find(x=>x.id===e.target.closest('.card').dataset.id),v=e.target.value;let z='';
+  else if(a==='zrus'&&confirm('Naozaj vymazať kartu „'+r.meno+'“?'))set(r.id,{zrusene:'1'},'zrušil záznam');});
+document.addEventListener('change',e=>{if(e.target.id==='mo'){month=e.target.value||TD.slice(0,7);render();return;}if(e.target.dataset.a==='sposob'){e.target.blur();set(e.target.closest('.card').dataset.id,{sposob:e.target.value},'spôsob: '+(e.target.value||'zrušený'));return;}if(e.target.dataset.a!=='platba')return;e.target.blur();const r=rows.find(x=>x.id===e.target.closest('.card').dataset.id),v=e.target.value;let z='';
   if(v==='zaloha'){z=prompt('Aká je záloha v €?','')||'';if(!z){render();return;}}set(r.id,{platba:v,zaloha:z},'platba: '+e.target.selectedOptions[0].text);});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition,F=['meno','telefon','polozky','suma','platba','zaloha','adresa','datum','cas','poznamka'];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,F=['faktura','typ','uplatnene','meno','telefon','polozky','suma','platba','zaloha','adresa','datum','cas','poznamka'];
 let rec=null,stopMic=true,finTxt='',form=0,parsing=false;   // form = číslo otvorenia okna, staré odpovede sa zahodia
 const micText=()=>{$('#mic').textContent=rec?'Hotovo — skončiť a rozdeliť':parsing?'Rozdeľujem…':'Nadiktovať jednou vetou';$('#mic').disabled=parsing;$('#ns').disabled=parsing;};
-const sync=()=>{$('#rz').hidden=!$('#f_rozvoz').checked;$('#zl').hidden=$('#f_platba').value!=='zaloha';};
+const sync=()=>{const t=$('#f_typ').value;$('#gf').hidden=!editId||!!t;$('#gp').hidden=t==='firma';$('#gs').hidden=t==='firma'||t==='rekl';$('#gk').hidden=t!=='rekl';$('#ga').hidden=t!=='firma';$('#gr').hidden=!!t;if(t==='rekl'&&!$('#f_uplatnene').value)$('#f_uplatnene').value=TD;$('#rz').hidden=!$('#f_rozvoz').checked;$('#zl').hidden=$('#f_platba').value!=='zaloha';};
 function dropMic(){form++;stopMic=true;parsing=false;if(rec){const r=rec;rec=null;r.abort();}micText();}
 function openForm(r){dropMic();editId=r?r.id:'';
   F.forEach(k=>$('#f_'+k).value=r?r[k]||'':k==='platba'?'nezaplatene':'');
+  if(!r&&['rekl','obj','firma'].includes(view))$('#f_typ').value=view;$('#f_adr2').value=$('#f_adresa').value;
   $('#f_rozvoz').checked=!!r&&r.rozvoz==='1';$('#nt').value='';$('#dict').hidden=!!r;$('#ndt').textContent=r?'Upraviť záznam':'Nový záznam';sync();$('#nd').showModal();}
-$('#f_rozvoz').onchange=sync;$('#f_platba').onchange=sync;
+$('#f_rozvoz').onchange=sync;$('#f_platba').onchange=sync;$('#f_typ').onchange=sync;
+$('#f_meno').onchange=()=>{const f=rows.find(x=>x.typ==='firma'&&norm(x.meno)===norm($('#f_meno').value));if(!f)return;if(!$('#f_telefon').value)$('#f_telefon').value=f.telefon;if(!$('#f_adresa').value)$('#f_adresa').value=f.adresa;};
 $('#nd').addEventListener('close',dropMic);   // platí aj pre tlačidlo Späť
 $('#mic').onclick=()=>{
   if(!SR)return alert('Diktovanie funguje v Chrome na telefóne. Vyplň polia ručne.');
@@ -127,35 +172,39 @@ $('#mic').onclick=()=>{
 };
 async function parse(){const my=form;parsing=true;micText();
   try{const p=(await call({action:'pr_parse',text:$('#nt').value})).par;if(my!==form)return;
-    ['meno','telefon','polozky','adresa','datum','cas'].forEach(k=>{if(p[k])$('#f_'+k).value=p[k];});if(p.cena)$('#f_suma').value=p.cena;
+    ['meno','telefon','polozky','adresa','datum','cas','poznamka'].forEach(k=>{if(p[k])$('#f_'+k).value=p[k];});if(p.cena)$('#f_suma').value=p.cena;
     if(p.rozvoz)$('#f_rozvoz').checked=true;sync();
   }catch(e){if(my!==form)return;alert(e.message);}parsing=false;micText();}
 $('#nx').onclick=()=>$('#nd').close();
 $('#ns').onclick=async()=>{
   if(rec){stopMic=true;rec.stop();return;}   // najprv rozdeliť, potom skontrolovať a uložiť
-  const r={};F.forEach(k=>r[k]=$('#f_'+k).value.trim());r.rozvoz=$('#f_rozvoz').checked;if(r.platba!=='zaloha')r.zaloha='';
-  if(!r.meno||!r.telefon)return alert('Doplň meno aj telefón.');
+  const r={};F.forEach(k=>r[k]=$('#f_'+k).value.trim());r.rozvoz=!r.typ&&$('#f_rozvoz').checked;if(r.typ==='firma')r.adresa=$('#f_adr2').value.trim();if(r.platba!=='zaloha')r.zaloha='';
+  if(!r.meno||(!r.telefon&&r.typ!=='firma'))return alert('Doplň meno aj telefón.');
+  if(r.typ==='rekl'&&(!r.polozky||!r.uplatnene))return alert('Doplň produkt a dátum uplatnenia.');
   if(r.rozvoz&&(!r.adresa||!r.datum))return alert('Pri rozvoze doplň adresu aj dátum.');
-  let body={action:'pr_add',rec:r};
+  let body={action:'pr_add',rec:{...r,veta:$('#nt').value.trim()}};
   if(editId){const old=rows.find(x=>x.id===editId)||{},patch={},n={...r,rozvoz:r.rozvoz?'1':''};
     Object.keys(n).forEach(k=>{if(n[k]!==(old[k]||''))patch[k]=n[k];});
     if(patch.rozvoz==='')patch.vodic='';
     if(!Object.keys(patch).length)return $('#nd').close();
     body={action:'pr_set',id:editId,patch,msg:'upravil záznam'};}
   const my=form,isNew=!editId;$('#ns').disabled=true;busy++;ver++;
-  try{const j=await call(body);busy--;take(j);if(my===form)$('#nd').close();if(isNew){view=r.rozvoz?'roz':'fakt';$('#q').value='';render();alert('Uložené — manželka to už vidí na fakturáciu.');}}
+  try{const j=await call(body);busy--;take(j);if(my===form)$('#nd').close();if(isNew){view=r.typ||(r.rozvoz?'roz':'fakt');$('#q').value='';render();alert('Uložené.');}}
   catch(e){busy--;alert(e.message);}$('#ns').disabled=false;};
 async function load(){const v=ver;if(!loaded)$('#st').textContent='Načítavam…';
   try{const j=await call({action:'pr_list'});if(v===ver&&!busy&&pw)take(j);}
   catch(e){if(/heslo/i.test(e.message))out();else $('#st').textContent='Nepodarilo sa obnoviť: '+e.message;}}
 function out(){localStorage.removeItem('pw');localStorage.removeItem('pr_cache');pw='';rows=[];loaded=false;start();}
-function start(){const ok=!!(pw&&who);$('#login').hidden=ok;$('#app').hidden=!ok;
+function start(fresh){const ok=!!(pw&&who);$('#login').hidden=ok;$('#app').hidden=!ok;
   if(!ok){$('#who').value=who;$('#pw').value='';return;}
   $('#me').textContent=who;
   try{const c=JSON.parse(localStorage.getItem('pr_cache'));if(c){rows=c;loaded=true;}}catch(e){}
-  render();load();}
-$('#go').onclick=async()=>{who=$('#who').value.trim();pw=$('#pw').value;if(!who||!pw){$('#lerr').textContent='Vyplň meno aj heslo.';return;}
-  $('#lerr').textContent='';try{await call({action:'pr_list'});localStorage.setItem('who',who);localStorage.setItem('pw',pw);start();}catch(e){$('#lerr').textContent=e.message;pw='';}};
+  if(fresh)take(fresh);else{render();load();}}
+$('#go').onclick=async()=>{if($('#go').disabled)return;who=$('#who').value.trim();pw=$('#pw').value;if(!who||!pw){$('#lerr').textContent='Vyplň meno aj heslo.';return;}
+  $('#lerr').textContent='';$('#go').disabled=true;$('#go').textContent='Prihlasujem…';
+  try{const j=await call({action:'pr_list'});localStorage.setItem('who',who);localStorage.setItem('pw',pw);start(j);}catch(e){$('#lerr').textContent=e.message;pw='';}
+  $('#go').disabled=false;$('#go').textContent='Vstúpiť';};
+['#who','#pw'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')$('#go').click();});
 $('#q').oninput=render;$('#rf').onclick=load;$('#lo').onclick=()=>{if(confirm('Odhlásiť?'))out();};
 setInterval(()=>{TD=nowDay();if(pw&&!busy&&!document.hidden&&!$('#nd').open&&document.activeElement.tagName!=='SELECT')load();},60000);start();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
