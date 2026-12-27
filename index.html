@@ -27,9 +27,10 @@ label{display:block;margin-top:.6rem;font-weight:700}label input,label select,la
 #login{max-width:22rem;margin:3rem auto;padding:1rem}#login input{width:100%;margin:.4rem 0}.err{color:var(--red)}
 </style></head><body>
 <section id="login" hidden><h1>Predaj</h1><input id="who" placeholder="Tvoje meno" autocomplete="off"><input id="pw" type="password" placeholder="Heslo"><button class="main" id="go" style="width:100%">Vstúpiť</button><p class="err" id="lerr"></p></section>
-<div id="app" hidden><header><h1>Predaj</h1><span class="mut" id="me"></span><button id="rf">Obnoviť</button></header>
-<main><div id="tiles"></div><input id="q" type="search" placeholder="Hľadať meno, číslo, produkt" autocomplete="off"><div class="mut" id="st"></div><div id="list"></div>
+<div id="app" hidden><header><h1>Predaj</h1><span class="mut" id="me"></span><button id="hp">Pomoc</button><button id="rf">Obnoviť</button></header>
+<main><div id="tiles"></div><input id="q" type="search" placeholder="Hľadať meno, číslo, model alebo slovo" autocomplete="off"><div class="mut" id="st"></div><p class="mut" id="hint" style="margin:.4rem 0"></p><div id="list"></div>
 <button id="lo" style="width:100%;margin-top:1rem">Odhlásiť</button></main><button class="main" id="add" data-a="new">Nový záznam</button></div>
+<dialog id="hd"><h2 style="margin:0">Pomoc</h2><div id="hl"></div><div class="row"><button id="hx">Zavrieť</button></div></dialog>
 <dialog id="nd"><h2 style="margin:0" id="ndt">Nový záznam</h2>
 <label>Druh<select id="f_typ"><option value="">Predaj</option><option value="rekl">Reklamácia</option><option value="obj">Objednávka</option><option value="firma">Stály zákazník / firma</option></select></label>
 <div id="dict"><button class="main" id="mic" style="width:100%;margin-top:.6rem;min-height:3.6rem">Nadiktovať jednou vetou</button>
@@ -85,6 +86,23 @@ function other(r){
 }
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function match(r,q){const d=q.replace(/\s/g,'');return norm([r.meno,r.polozky,r.adresa,r.faktura,r.poznamka,r.veta].join(' ')).includes(q)||(/^\+?\d+$/.test(d)&&r.telefon.replace(/\s/g,'').includes(d));}
+const HINT={fakt:['Predaje, ku ktorým ešte nie je faktúra.','Všetko je vyfakturované. Nový predaj pridáš cez Nový záznam.'],
+ roz:['Neodovzdané rozvozy. VOĽNÉ znamená, že ho ešte nikto nezobral.','Žiadne rozvozy. Pri novom zázname zaškrtni Treba rozvoz.'],
+ po:['Rozvozy, ktorých termín už prešiel a nie sú odovzdané.','Nič po termíne.'],
+ rekl:['Reklamácie a koľko dní ostáva na vybavenie.','Žiadne reklamácie. Pridáš ju cez Nový záznam, Druh: Reklamácia.'],
+ obj:['Tovar, ktorý treba objednať alebo sa naň čaká.','Žiadne objednávky. Pridáš ju cez Nový záznam, Druh: Objednávka.'],
+ firma:['Stáli zákazníci a ich mesačné zoznamy.','Zatiaľ nikto. Pridáš ho cez Nový záznam, Druh: Stály zákazník / firma.'],
+ all:['Všetky predaje a rozvozy.','Zatiaľ žiadne záznamy.']};
+const HELP=[
+['Ako zapíšem predaj alebo rozvoz?','Stlač Nový záznam, potom Nadiktovať jednou vetou. Po dohovorení stlač Hotovo, skontroluj polia a daj Uložiť. Pri rozvoze treba adresu a dátum.'],
+['AI niečo zle rozdelila, čo teraz?','Na karte otvor Čo bolo povedané a pozri pôvodnú vetu. Potom stlač Upraviť, oprav pole a daj Uložiť.'],
+['Ako zoberiem a odovzdám rozvoz?','Stlač Beriem tento rozvoz. Po doručení stlač Odovzdať. Tlačidlá Zavolať a Navigovať sú dole na karte.'],
+['Fakturácia a platba','Vyfakturovať stlač po vystavení faktúry, druhým ťuknutím to vrátiš. Platbu vyber v políčku vedľa. Číslo faktúry sa dá dopísať cez Upraviť.'],
+['Ako zapíšem reklamáciu a čo znamenajú farby?','Nový záznam, Druh: Reklamácia. Zelená: viac ako 10 dní. Žltá: 6 až 10 dní. Červená: 5 a menej alebo po lehote. Po vydaní potvrdenia a po vybavení stlač príslušné tlačidlo.'],
+['Ako funguje objednávka?','Nový záznam, Druh: Objednávka. Potom postupne stláčaj Objednané, Prišlo a Presunúť do predaja.'],
+['Stály zákazník a mesačný zoznam','Nový záznam, Druh: Stály zákazník / firma. V dlaždici Stáli zákazníci vyber mesiac a stlač Mesačný zoznam. Zoznam sa skopíruje.'],
+['Ako niečo nájdem?','Do hľadania napíš meno, číslo, model alebo slovo z vety. Hľadá sa vo všetkých druhoch záznamov.'],
+['Vymazal som omylom','Karta zmizne z appky, ale v tabuľke v hárku Predaje ostane so značkou v stĺpci zrusene. Keď v ňom značku zmažeš, karta sa vráti.']];
 function render(){
   const n=k=>rows.filter(V[k]).length,fr=rows.filter(r=>V.roz(r)&&free(r)).length,q=norm($('#q').value.trim());
   $('#tiles').innerHTML=`<button class="tile ${view==='fakt'?'sel':''}" data-v="fakt"><b>${n('fakt')}</b>Na fakturáciu</button>
@@ -97,7 +115,8 @@ function render(){
   if(!q&&view==='rekl')l.sort((a,b)=>(!!a.vybavene-!!b.vybavene)||a.uplatnene.localeCompare(b.uplatnene));
   const tm=new Date(Date.parse(TD)+864e5).toISOString().slice(0,10),grp=r=>!r.datum?'Bez dátumu':r.datum<TD?'Po termíne':r.datum===TD?'Dnes':r.datum===tm?'Zajtra':'Neskôr';
   let last='';const html=l.map(r=>{const g=view==='roz'&&!q?grp(r):'';const head=g&&g!==last?`<h2 style="font-size:1.05rem;margin:1rem 0 0">${g}</h2>`:'';last=g;return head+card(r);}).join('');
-  $('#list').innerHTML=(!q&&view==='firma'?`<div class="row"><input type="month" id="mo" value="${month}"><button data-a="vsetky">Zoznam za mesiac</button></div>`:'')+(html||(loaded?'<p class="mut">Tu nič nie je.</p>':''))+(q||!['fakt','roz','po'].includes(view)?'':'<button data-v="all" style="width:100%">Ukázať všetky záznamy</button>');
+  $('#hint').textContent=q?'Výsledky hľadania vo všetkých záznamoch.':HINT[view][0];
+  $('#list').innerHTML=(!q&&view==='firma'?`<div class="row"><input type="month" id="mo" value="${month}"><button data-a="vsetky">Zoznam za mesiac</button></div>`:'')+(html||(loaded?'<p class="mut">'+(q?'Nič sa nenašlo.':HINT[view][1])+'</p>':''))+(q||!['fakt','roz','po'].includes(view)?'':'<button data-v="all" style="width:100%">Ukázať všetky záznamy</button>');
 }
 function card(r){
   if(r.typ)return other(r);
@@ -205,6 +224,8 @@ $('#go').onclick=async()=>{if($('#go').disabled)return;who=$('#who').value.trim(
   try{const j=await call({action:'pr_list'});localStorage.setItem('who',who);localStorage.setItem('pw',pw);start(j);}catch(e){$('#lerr').textContent=e.message;pw='';}
   $('#go').disabled=false;$('#go').textContent='Vstúpiť';};
 ['#who','#pw'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')$('#go').click();});
+$('#hl').innerHTML=HELP.map(h=>`<details style="margin-top:.7rem"><summary><b>${h[0]}</b></summary><div>${h[1]}</div></details>`).join('');
+$('#hp').onclick=()=>$('#hd').showModal();$('#hx').onclick=()=>$('#hd').close();
 $('#q').oninput=render;$('#rf').onclick=load;$('#lo').onclick=()=>{if(confirm('Odhlásiť?'))out();};
 setInterval(()=>{TD=nowDay();if(pw&&!busy&&!document.hidden&&!$('#nd').open&&document.activeElement.tagName!=='SELECT')load();},60000);start();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
